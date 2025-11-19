@@ -1,0 +1,146 @@
+//TASK 1
+#include <iostream>
+#include <fstream>//TASK 5
+#include <string>
+#include<stdexcept>//TASK 6
+using namespace std;
+string companyName = "Group 13";//TASK 3
+class Vehicle
+{
+public:
+    string brand;
+    string model;
+    static int count;
+    Vehicle(string b, string m)//constructor that initializes the brand and model of the vehicle
+    {
+        brand = b;
+        model = m;
+        count++;
+    }
+    //TASK 2
+     virtual void displayInfo()//Displays the brand and model of the vehicle 
+     {
+        cout << "Brand: " << brand << endl;
+        cout << " Model: " << model << endl;
+    }
+//TASK 5
+    virtual void saveToFile(ofstream& out) //writes basic vehicle details to a file
+    {
+        out << "Vehicle," << brand << "," << model << endl;
+    }
+//TASK 4
+    void updateModel() //prompts user to enter a new model name and updates the model field
+    {
+        string newModel; // Local variable
+        cout << "Enter new model for " << brand << ": ";
+        cin >> newModel;
+        model = newModel; // Update instance variable
+        cout << "Model updated to: " << model << endl;
+
+    }
+ virtual ~Vehicle() {}//virtual destructor to ensure proper cleanup when deleting derived objects via base pointers
+
+};
+int Vehicle::count = 0;
+//TASK 2
+class Car : public Vehicle
+{
+public:
+    int seats;
+    //TASK 6
+    Car(string b, string m, int s) : Vehicle(b, m) //constructor
+    {
+        if (s < 0) throw invalid_argument("Invalid number of seats: must be non-negative.");
+        seats = s;
+    }
+
+    void displayInfo() override 
+    {
+        cout << " Car - Brand: " << brand << endl;
+        cout << " Car - Model: " << model << endl;
+        cout << " Car - Seats: " << seats << endl;
+    }
+//TASK 5
+    void saveToFile(ofstream& out) override 
+    {
+        out << "Car," << brand << "," << model << "," << seats << endl;
+    }
+
+};
+class Motorbike : public Vehicle
+ {
+public:
+    int engineCapacity;
+    Motorbike(string b, string m, int ec) : Vehicle(b, m)//TASK 6
+     {
+        if (ec < 0) throw invalid_argument("Invalid engine capacity: must be non-negative.");
+        engineCapacity = ec;
+    }
+
+    void displayInfo() override 
+    {
+        cout << " Motorbike - Brand: " << brand << endl;
+        cout << " motorbike - Model: " << model << endl;
+        cout << " motorbike - Engine Capacity: " << engineCapacity << "cc" << endl;
+    }
+    //TASK 5
+void saveToFile(ofstream& out) override //writes motorbike details to a file including engine capacity
+{
+        out << "Motorbike," << brand << "," << model << "," << engineCapacity << endl;
+    }
+
+};
+//TASK 3
+int main() 
+{
+    Car c1("Toyota", "Corolla", 5);
+    Car c2("Honda", "Civic", 4);
+    Car c3("Ford", "Focus", 5);
+    Car c4("Mazda", "3", 5);
+
+    Motorbike m1("Yamaha", "R15", 155);
+    Motorbike m2("KTM", "Duke", 200);
+    Motorbike m3("Suzuki", "Gixxer", 155);
+    Motorbike m4("Bajaj", "Pulsar", 180);
+
+    Vehicle* vehicles[8] = { &c1, &c2, &c3, &c4, &m1, &m2, &m3, &m4 };
+    cout << "Welcome to " << companyName << endl;
+
+    for (int i = 0; i < 8; i++)
+     {
+        vehicles[i]->displayInfo();
+    }
+    cout << "Total vehicles created: " << Vehicle::count << endl;
+    //TASK 4
+    cout << "\n ...Updating model for first vehicle...\n";
+    vehicles[0]->updateModel();
+    vehicles[0]->displayInfo();
+//TASK 5
+ofstream outFile("vehicles.txt");
+    if (!outFile)
+     {
+        cout << "Error opening file for writing!" << endl;
+        return 1;
+    }
+    for (int i = 0; i < 8; i++) 
+    {
+        vehicles[i]->saveToFile(outFile);
+    }
+    outFile.close();
+    cout << "\nVehicle data written to vehicles.txt successfully.\n";
+
+ifstream inFile("vehicles.txt");
+    string line;
+    if (!inFile) 
+    {
+        cout << "Error opening file for reading!" << endl;
+        return 1;
+    }
+    cout << "\nReading from vehicles.txt:\n";
+    while (getline(inFile, line)) 
+    {
+        cout << line << endl;
+    }
+    inFile.close();
+    return 0;
+}
